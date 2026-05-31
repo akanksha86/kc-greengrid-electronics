@@ -1,10 +1,10 @@
 import os
 import random
 import sys
+import uuid
 from typing import Dict
 from datetime import datetime, timedelta, timezone
 from google.cloud import bigquery
-from faker import Faker
 import pandas as pd
 from dotenv import load_dotenv
 
@@ -21,7 +21,17 @@ if not PROJECT_ID:
     sys.exit(1)
 
 client = bigquery.Client(project=PROJECT_ID)
-fake = Faker(['en_US', 'sv_SE'])  # Swedish and US locales for realistic data
+
+# Helper functions for generating realistic mock enterprise customer profiles without Faker
+def get_random_company_name():
+    prefixes = ["Nordic", "Svea", "Baltic", "Scania", "Polar", "Apex", "Eco", "Green", "Nova", "Vind", "Stockholm", "Malmö", "Gothenburg"]
+    mid = ["Wind", "Energy", "Power", "Grid", "Turbine", "Systems", "Utilities", "Elektriska", "Kraft"]
+    suffixes = ["AB", "Group", "AS", "Holdings"]
+    return f"{random.choice(prefixes)} {random.choice(mid)} {random.choice(suffixes)}"
+
+def get_random_phone():
+    return f"+46 {random.randint(70, 79)} {random.randint(100, 999)} {random.randint(10, 99)} {random.randint(10, 99)}"
+
 
 def create_dataset(dataset_name):
     dataset_id = f"{PROJECT_ID}.{dataset_name}"
@@ -111,14 +121,14 @@ def generate_commercial_accounts(turbines):
         trb_id = turbine["trb_id"]
         region = turbine["region"]
         
-        company_name = fake.company()
-        # Generate matching professional Swedishe-style email and phone
+        company_name = get_random_company_name()
+        # Generate matching professional Swedish-style email and phone
         clean_company = company_name.lower().replace(" ", "").replace(",", "").replace(".", "").replace("-", "")
         contact_email = f"operations@{clean_company}.se"
-        contact_phone = fake.phone_number()
+        contact_phone = get_random_phone()
         
         data.append({
-            "account_id": fake.uuid4(),
+            "account_id": str(uuid.uuid4()),
             "company_name": company_name,
             "contact_email": contact_email,
             "contact_phone": contact_phone,
@@ -127,6 +137,7 @@ def generate_commercial_accounts(turbines):
         })
         
     return pd.DataFrame(data)
+
 
 def load_to_bigquery(df, table_name):
     """Loads a pandas DataFrame into BigQuery."""
@@ -178,11 +189,12 @@ if __name__ == "__main__":
     
     # 2. Generate structure metadata
     print("\nGenerating mock layout...")
-    turbines = generate_turbines(num_turbines=15)
+    turbines = generate_turbines(num_turbines=100)
     
     # 3. Generate source tables
     print("Generating turbine telemetry data (Source A)...")
-    telemetry_df = generate_turbine_telemetry(turbines, days_back=3)
+    telemetry_df = generate_turbine_telemetry(turbines, days_back=2)
+
     
     print("Generating commercial account data (Source B)...")
     accounts_df = generate_commercial_accounts(turbines)
