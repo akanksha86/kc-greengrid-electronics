@@ -38,11 +38,11 @@ def create_dataset(dataset_name):
     dataset = bigquery.Dataset(dataset_id)
     dataset.location = LOCATION
     try:
-        client.get_dataset(dataset_id)
-        print(f"Dataset {dataset_id} already exists.")
-    except Exception:
-        client.create_dataset(dataset, timeout=30)
-        print(f"Created dataset {dataset_id}")
+        client.create_dataset(dataset, exists_ok=True, timeout=30)
+        print(f"Dataset {dataset_id} is ready (created or already exists).")
+    except Exception as e:
+        print(f"Error preparing dataset {dataset_id}: {e}")
+
 
 def generate_turbines(num_turbines=15):
     """Generates a metadata list of turbines across different regions."""
