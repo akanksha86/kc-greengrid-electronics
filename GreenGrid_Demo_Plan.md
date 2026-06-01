@@ -34,9 +34,9 @@ To run this in Antigravity, we need to generate mock data spanning two distinct 
     *   `assigned_trb_id` (STRING) - Foreign key mapping customer to turbine power allocation
     *   `region` (STRING) - Geographic sector (e.g., "Norrland", "Svealand")
 
-### Downstream Data Asset: The Joined View
+### Downstream Data Asset: The Joined Table
 *Represents the curated asset that business users and AI Agents query.*
-*   **View Name:** `maintenance_impact_view`
+*   **Table Name:** `maintenance_impact_table`
 *   **Logic:** Joins `raw_turbine_telemetry` (where `err_cd` is not null) with `commercial_accounts` on `trb_id` = `assigned_trb_id`.
 
 ---
@@ -47,7 +47,7 @@ Once the data is generated, configure the Knowledge Catalog in Antigravity to sh
 
 ### Step 2.1: Aggregation
 *   Configure Antigravity connectors to ingest metadata and lineage from both the IoT Telemetry datastore and the CRM datastore.
-*   Ensure the lineage graph correctly maps `raw_turbine_telemetry` and `commercial_accounts` into `maintenance_impact_view`.
+*   Ensure the lineage graph correctly maps `raw_turbine_telemetry` and `commercial_accounts` into `maintenance_impact_table`.
 
 ### Step 2.2: Enrichment
 *   **Business Glossary:** Map `wnd_spd_ms` to a term "Average Wind Speed (m/s)".
@@ -55,7 +55,7 @@ Once the data is generated, configure the Knowledge Catalog in Antigravity to sh
 
 ### Step 2.3: Tagging & Metadata Propagation
 *   **Action:** Apply a `PII_RESTRICTED` policy tag to `contact_email` and `contact_phone` in the `commercial_accounts` source table.
-*   **Demo Effect:** Ensure the propagation engine runs so that the downstream `maintenance_impact_view` automatically inherits the `PII_RESTRICTED` tag on those inherited columns.
+*   **Demo Effect:** Ensure the propagation engine runs so that the downstream `maintenance_impact_table` automatically inherits the `PII_RESTRICTED` tag on those inherited columns.
 
 ---
 
@@ -63,7 +63,7 @@ Once the data is generated, configure the Knowledge Catalog in Antigravity to sh
 
 ### Part 1: The Context Foundation & Propagation (5-7 mins)
 1.  **Show Aggregation & Enrichment:** Briefly show the Antigravity UI. Search for `wnd_spd_ms` and show how the catalog enriches it with human-readable definitions and metrics.
-2.  **Show Propagation:** Navigate to the Lineage view for `maintenance_impact_view`. 
+2.  **Show Propagation:** Navigate to the Lineage view for `maintenance_impact_table`. 
 3.  **The "Aha" Moment:** Highlight that even though the data engineer who built the view didn't tag it, the catalog automatically pushed the `PII_RESTRICTED` tag down from the CRM source. Governance at scale.
 
 ### Part 2: Agentic Consumption (8-10 mins)
@@ -83,5 +83,5 @@ Once the data is generated, configure the Knowledge Catalog in Antigravity to sh
 
 ## Next Steps for the Demo Team
 - [ ] Initialize Antigravity Data Generation Module with the schemas above.
-- [ ] Configure the lineage parser to pick up the `maintenance_impact_view`.
+- [ ] Configure the lineage parser to pick up the `maintenance_impact_table`.
 - [ ] Setup the two Agent personas (one with direct DB access, one with DB + Catalog API access).

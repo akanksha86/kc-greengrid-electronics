@@ -14,7 +14,7 @@ The demo centers around two distinct data domains (IoT and CRM) feeding into a d
 
 ```mermaid
 graph TD
-    A[raw_turbine_telemetry <br/> IoT/Technical Data] --> C[maintenance_impact_view <br/> Curated Downstream View]
+    A[raw_turbine_telemetry <br/> IoT/Technical Data] --> C[maintenance_impact_table <br/> Curated Downstream Table]
     B[commercial_accounts <br/> CRM/PII Data] --> C
     
     C --> D{AI Operations Agent}
@@ -53,8 +53,8 @@ graph TD
 | `assigned_trb_id`| `STRING` | Turbine allocation mapping (Foreign Key to `trb_id`) |
 | `region` | `STRING` | Geographic sector (e.g., `"Norrland"`, `"Svealand"`, `"Götaland"`) |
 
-### 3. Downstream Asset: Joined View (`maintenance_impact_view`)
-A curated view combining the technical telemetry with customer profiles to assess the impact of equipment faults.
+### 3. Downstream Asset: Joined Table (`maintenance_impact_table`)
+A curated table combining the technical telemetry with customer profiles to assess the impact of equipment faults.
 *   **Join Condition:** `trb_id = assigned_trb_id`
 *   **Filter Condition:** `err_cd IS NOT NULL`
 
@@ -113,4 +113,4 @@ To demonstrate automated metadata propagation:
    ```
 5. Re-run `python -m data_generation.generate_data`.
 
-The script will attach the policy tag to the raw customer contact fields in `commercial_accounts`. Once ingested, the Dataplex/BigQuery catalog propagates the security tag downstream to the matching columns in `maintenance_impact_view` automatically.
+The script will attach the policy tag to the raw customer contact fields in `commercial_accounts`. Once ingested, the Dataplex/BigQuery catalog propagates the security tag downstream to the matching columns in `maintenance_impact_table` automatically.

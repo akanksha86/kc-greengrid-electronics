@@ -149,17 +149,18 @@ def load_to_bigquery(df, table_name):
     job.result()
     print(f"Successfully loaded {len(df)} rows into {table_id}")
 
-def create_view(view_name, query):
-    """Creates or replaces a BigQuery view to establish lineage."""
-    view_id = f"{PROJECT_ID}.{DATASET_ID}.{view_name}"
-    view = bigquery.Table(view_id)
-    view.view_query = query
+def create_derived_table(table_name, query):
+    """Creates or replaces a BigQuery table using CTAS to establish physical lineage."""
+    table_id = f"{PROJECT_ID}.{DATASET_ID}.{table_name}"
+    ctas_query = f"CREATE OR REPLACE TABLE `{table_id}` AS {query}"
     try:
-        client.delete_table(view_id, not_found_ok=True)
-        client.create_table(view, timeout=30)
-        print(f"Successfully created view {view_id}")
+        # Delete table if it exists as a view to prevent conflicts
+        client.delete_table(table_id.replace("`", ""), not_found_ok=True)
+        query_job = client.query(ctas_query)
+        query_job.result()
+        print(f"Successfully created derived table {table_id} (Lineage established)")
     except Exception as e:
-        print(f"Error creating view {view_id}: {e}")
+        print(f"Error creating derived table {table_id}: {e}")
 
 def attach_policy_tags(table_id, column_tags: Dict[str, str]):
     """Attaches policy tags to columns in a BigQuery table for PII demonstration."""
@@ -204,8 +205,8 @@ if __name__ == "__main__":
     load_to_bigquery(telemetry_df, "raw_turbine_telemetry")
     load_to_bigquery(accounts_df, "commercial_accounts")
     
-    # 5. Create downstream joined view establishing lineage
-    print("\nCreating downstream lineage view (maintenance_impact_view)...")
+    # 5. Create downstream joined table establishing lineage
+    print("\nCreating downstream lineage table (maintenance_impact_table)...")
     joined_query = f"""
     SELECT 
         t.trb_id,
@@ -224,7 +225,7 @@ if __name__ == "__main__":
     ON t.trb_id = c.assigned_trb_id
     WHERE t.err_cd IS NOT NULL
     """
-    create_view("maintenance_impact_view", joined_query)
+    create_derived_table("maintenance_impact_table", joined_query)
     
     # 6. Attach policy tags if configured
     POLICY_TAG_PII = os.environ.get("POLICY_TAG_PII")
@@ -239,3 +240,4 @@ if __name__ == "__main__":
         print("\n[SKIP] PII policy tags attachment skipped. Configure POLICY_TAG_PII in .env to test propagation.")
         
     print("\n=== Data Generation Complete ===")
+
