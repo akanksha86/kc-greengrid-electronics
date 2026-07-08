@@ -5,4 +5,6 @@ pyarrow
 python-dotenv
 google-cloud-dataplex
 reportlab
+gradio
+
 

@@ -114,3 +114,21 @@ To demonstrate automated metadata propagation:
 5. Re-run `python -m data_generation.generate_data`.
 
 The script will attach the policy tag to the raw customer contact fields in `commercial_accounts`. Once ingested, the Dataplex/BigQuery catalog propagates the security tag downstream to the matching columns in `maintenance_impact_table` automatically.
+
+---
+
+## 🖥️ Gradio Side-by-Side Agent Duel UI
+
+This project includes a beautiful side-by-side Gradio comparison interface. It showcases the **"Agent Duel"** between the **Operations Agent** (direct BigQuery access with no metadata context) and the **Context-Aware Operations Agent** (connected to the Dataplex Knowledge Catalog).
+
+### Running the UI
+1. Ensure your virtual environment is active.
+2. Launch the Gradio interface:
+   ```bash
+   python -m ui.gradio_demo
+   ```
+3. Open your browser and navigate to: `http://localhost:7861`
+
+### Demo Scenarios Supported
+*   **Scenario 1: Svealand Maintenance Impact**: Demonstrates the Agent using business metric formulas and PII policy tagging from the catalog to mask sensitive records and calculate SEK maintenance inspection costs correctly.
+*   **Scenario 2: Storm-Braked Turbines**: Showcases how the business glossary mapping instantly translates natural language concepts like "wind speed" to obscure columns like `wnd_spd_ms`, preventing SQL generation failures.
